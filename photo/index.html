@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Gallery | Shahd Essam</title>
+    <style>
+        :root {
+            --lavender: #E6E6FA;
+            --mint: #98FF98;
+            --pink-soft: #FFF0F5;
+            --dark-text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .gallery-container {
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--dark-text);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .main-display {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: #f9f9f9;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .main-display img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease, opacity 0.3s ease;
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--dark-text);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            z-index: 10;
+        }
+
+        .nav-btn:hover {
+            background: var(--mint);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        #prevBtn { left: 15px; }
+        #nextBtn { right: 15px; }
+
+        .thumbnails {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .thumb {
+            width: 90px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .thumb:hover, .thumb.active {
+            opacity: 1;
+            border-color: var(--lavender);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 600px) {
+            .main-display { height: 300px; }
+            .thumb { width: 60px; height: 45px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gallery-container">
+        <h2>Interactive Gallery</h2>
+        
+        <div class="main-display">
+            <button id="prevBtn" class="nav-btn">❮</button>
+            <img src="https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?q=80&w=800" id="currentImg" alt="Main View">
+            <button id="nextBtn" class="nav-btn">❯</button>
+        </div>
+
+        <div class="thumbnails">
+            <img src="https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?q=80&w=200" class="thumb active" data-index="0">
+            <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=200" class="thumb" data-index="1">
+            <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=200" class="thumb" data-index="2">
+            <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=200" class="thumb" data-index="3">
+            <img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?q=80&w=200" class="thumb" data-index="4">
+        </div>
+    </div>
+
+    <script>
+        const images = [
+            "https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?q=80&w=800",
+            "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=800",
+            "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=800",
+            "https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=800",
+            "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?q=80&w=800"
+        ];
+
+        let currentIndex = 0;
+
+        const currentImg = document.getElementById('currentImg');
+        const thumbs = document.querySelectorAll('.thumb');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateGallery(index) {
+            currentImg.style.opacity = 0;
+            
+            setTimeout(() => {
+                currentIndex = index;
+                currentImg.src = images[currentIndex];
+                
+                thumbs.forEach(t => t.classList.remove('active'));
+                thumbs[currentIndex].classList.add('active');
+                
+                currentImg.style.opacity = 1;
+            }, 250);
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % images.length;
+            updateGallery(currentIndex);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + images.length) % images.length;
+            updateGallery(currentIndex);
+        });
+
+        thumbs.forEach((thumb, index) => {
+            thumb.addEventListener('click', () => {
+                updateGallery(index);
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "ArrowRight") nextBtn.click();
+            if (e.key === "ArrowLeft") prevBtn.click();
+        });
+    </script>
+</body>
+</html>
